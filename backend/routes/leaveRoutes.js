@@ -7,6 +7,10 @@ const {
     updateLeaveStatus
 } = require("../controllers/leaveController");
 
+const protect = require("../middleware/authMiddleware");
+
+router.use(protect);
+
 router.post("/", applyLeave);
 router.get("/", getLeaves);
 router.put("/:id/status", updateLeaveStatus);
