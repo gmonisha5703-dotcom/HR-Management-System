@@ -1,94 +1,50 @@
-const db = require("../config/db");
+const Leave = require("../models/Leave");
 
-// Apply for Leave
+// Apply Leave
 exports.applyLeave = async (req, res) => {
     try {
-        const { employee_id, start_date, end_date, reason } = req.body;
-
-        if (!employee_id || !start_date || !end_date || !reason) {
-            return res.status(400).json({
-                success: false,
-                message: "All fields are required"
-            });
-        }
-
-        const [result] = await db.query(
-            `INSERT INTO leaves
-            (employee_id, start_date, end_date, reason)
-            VALUES (?, ?, ?, ?)`,
-            [employee_id, start_date, end_date, reason]
-        );
+        const leave = await Leave.create(req.body);
 
         res.status(201).json({
-            success: true,
-            message: "Leave application submitted",
-            leaveId: result.insertId
+            message: "Leave application submitted successfully",
+            leave
         });
-
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
+        res.status(400).json({ message: error.message });
     }
 };
 
-// View All Leave Applications
+// Get All Leaves
 exports.getLeaves = async (req, res) => {
     try {
-        const [leaves] = await db.query(
-            `SELECT leaves.*, employees.name
-             FROM leaves
-             JOIN employees ON leaves.employee_id = employees.id
-             ORDER BY leaves.id DESC`
-        );
+        const leaves = await Leave.find()
+            .populate("employeeId", "firstName lastName email")
+            .sort({ createdAt: -1 });
 
-        res.json({
-            success: true,
-            data: leaves
-        });
-
+        res.status(200).json(leaves);
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
+        res.status(500).json({ message: error.message });
     }
 };
 
-// Approve or Reject Leave
+// Update Leave Status
 exports.updateLeaveStatus = async (req, res) => {
     try {
-        const { status } = req.body;
-
-        if (!["Approved", "Rejected"].includes(status)) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid leave status"
-            });
-        }
-
-        const [result] = await db.query(
-            "UPDATE leaves SET status = ? WHERE id = ?",
-            [status, req.params.id]
+        const leave = await Leave.findByIdAndUpdate(
+            req.params.id,
+            { status: req.body.status },
+            { new: true, runValidators: true }
         );
 
-        if (result.affectedRows === 0) {
-            return res.status(404).json({
-                success: false,
-                message: "Leave application not found"
-            });
+        if (!leave) {
+            return res.status(404).json({ message: "Leave not found" });
         }
 
-        res.json({
-            success: true,
-            message: `Leave ${status.toLowerCase()} successfully`
+        res.status(200).json({
+            message: "Leave status updated successfully",
+            leave
         });
-
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
+        res.status(400).json({ message: error.message });
     }
 };
