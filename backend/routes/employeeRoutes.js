@@ -3,13 +3,16 @@ const router = express.Router();
 
 const {
     getEmployees,
-    addEmployee
+    getEmployeeById,
+    addEmployee,
+    updateEmployee,
+    deleteEmployee
 } = require("../controllers/employeeController");
 
-// Get all employees
 router.get("/", getEmployees);
-
-// Add new employee
+router.get("/:id", getEmployeeById);
 router.post("/", addEmployee);
+router.put("/:id", updateEmployee);
+router.delete("/:id", deleteEmployee);
 
 module.exports = router;
