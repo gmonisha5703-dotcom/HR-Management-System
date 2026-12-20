@@ -1,56 +1,28 @@
-const db = require("../config/db");
+const Attendance = require("../models/Attendance");
 
 // Mark Attendance
 exports.markAttendance = async (req, res) => {
     try {
-        const { employee_id, date, status } = req.body;
-
-        if (!employee_id || !date || !status) {
-            return res.status(400).json({
-                success: false,
-                message: "All fields are required"
-            });
-        }
-
-        const [result] = await db.query(
-            `INSERT INTO attendance (employee_id, date, status)
-             VALUES (?, ?, ?)`,
-            [employee_id, date, status]
-        );
+        const attendance = await Attendance.create(req.body);
 
         res.status(201).json({
-            success: true,
             message: "Attendance marked successfully",
-            attendanceId: result.insertId
+            attendance
         });
-
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
+        res.status(400).json({ message: error.message });
     }
 };
 
-// Get Attendance
+// Get All Attendance
 exports.getAttendance = async (req, res) => {
     try {
-        const [records] = await db.query(
-            `SELECT attendance.*, employees.name
-             FROM attendance
-             JOIN employees ON attendance.employee_id = employees.id
-             ORDER BY attendance.date DESC`
-        );
+        const attendance = await Attendance.find()
+            .populate("employeeId", "firstName lastName email")
+            .sort({ date: -1 });
 
-        res.json({
-            success: true,
-            data: records
-        });
-
+        res.status(200).json(attendance);
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
+        res.status(500).json({ message: error.message });
     }
 };
