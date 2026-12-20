@@ -2,6 +2,7 @@ CREATE DATABASE IF NOT EXISTS hr_management;
 
 USE hr_management;
 
+-- Employees Table
 CREATE TABLE IF NOT EXISTS employees (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -11,8 +12,8 @@ CREATE TABLE IF NOT EXISTS employees (
     salary DECIMAL(10,2),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-USE hr_management;
 
+-- Attendance Table
 CREATE TABLE IF NOT EXISTS attendance (
     id INT AUTO_INCREMENT PRIMARY KEY,
     employee_id INT NOT NULL,
@@ -22,6 +23,8 @@ CREATE TABLE IF NOT EXISTS attendance (
     FOREIGN KEY (employee_id) REFERENCES employees(id),
     UNIQUE (employee_id, date)
 );
+
+-- Leaves Table
 CREATE TABLE IF NOT EXISTS leaves (
     id INT AUTO_INCREMENT PRIMARY KEY,
     employee_id INT NOT NULL,
@@ -33,6 +36,8 @@ CREATE TABLE IF NOT EXISTS leaves (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (employee_id) REFERENCES employees(id)
 );
+
+-- Salaries Table
 CREATE TABLE IF NOT EXISTS salaries (
     id INT AUTO_INCREMENT PRIMARY KEY,
     employee_id INT NOT NULL,
@@ -45,12 +50,14 @@ CREATE TABLE IF NOT EXISTS salaries (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (employee_id) REFERENCES employees(id),
     UNIQUE (employee_id, month, year)
-    CREATE TABLE IF NOT EXISTS users (
+);
+
+-- Users Table
+CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(150) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     role ENUM('admin', 'hr', 'employee') DEFAULT 'employee',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
 );
