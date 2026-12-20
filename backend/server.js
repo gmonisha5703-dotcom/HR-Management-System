@@ -11,6 +11,9 @@ app.use(express.json());
 const employeeRoutes = require("./routes/employeeRoutes");
 const attendanceRoutes = require("./routes/attendanceRoutes");
 const leaveRoutes = require("./routes/leaveRoutes");
+const salaryRoutes = require("./routes/salaryRoutes");
+
+app.use("/api/salaries", salaryRoutes);
 
 // Connect APIs
 app.use("/api/employees", employeeRoutes);
