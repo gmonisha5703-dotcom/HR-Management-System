@@ -7,15 +7,19 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Employee Routes
+// Routes
 const employeeRoutes = require("./routes/employeeRoutes");
+const attendanceRoutes = require("./routes/attendanceRoutes");
 
+// API connections
 app.use("/api/employees", employeeRoutes);
+app.use("/api/attendance", attendanceRoutes);
 
 app.get("/", (req, res) => {
     res.json({
         project: "Enterprise HR Management System",
-        status: "success"
+        status: "success",
+        message: "API is running successfully"
     });
 });
 
