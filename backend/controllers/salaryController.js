@@ -1,85 +1,35 @@
-const db = require("../config/db");
+const Salary = require("../models/Salary");
 
-// Generate Employee Salary
+// Generate Salary
 exports.generateSalary = async (req, res) => {
     try {
-        const {
-            employee_id,
-            month,
-            year,
-            basic_salary,
-            bonus,
-            deductions
-        } = req.body;
+        const { basicSalary, bonus = 0, deductions = 0 } = req.body;
 
-        if (!employee_id || !month || !year || basic_salary == null) {
-            return res.status(400).json({
-                success: false,
-                message: "Required fields are missing"
-            });
-        }
+        const netSalary = Number(basicSalary) + Number(bonus) - Number(deductions);
 
-        const net_salary =
-            Number(basic_salary) +
-            Number(bonus || 0) -
-            Number(deductions || 0);
-
-        if (net_salary < 0) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid salary calculation"
-            });
-        }
-
-        const [result] = await db.query(
-            `INSERT INTO salaries
-            (employee_id, month, year, basic_salary, bonus, deductions, net_salary)
-            VALUES (?, ?, ?, ?, ?, ?, ?)`,
-            [
-                employee_id,
-                month,
-                year,
-                basic_salary,
-                bonus || 0,
-                deductions || 0,
-                net_salary
-            ]
-        );
+        const salary = await Salary.create({
+            ...req.body,
+            netSalary
+        });
 
         res.status(201).json({
-            success: true,
             message: "Salary generated successfully",
-            salaryId: result.insertId,
-            net_salary
+            salary
         });
-
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
+        res.status(400).json({ message: error.message });
     }
 };
 
-// Get All Salary Records
+// Get All Salaries
 exports.getSalaries = async (req, res) => {
     try {
-        const [salaries] = await db.query(
-            `SELECT salaries.*, employees.name
-             FROM salaries
-             JOIN employees ON salaries.employee_id = employees.id
-             ORDER BY salaries.year DESC, salaries.id DESC`
-        );
+        const salaries = await Salary.find()
+            .populate("employeeId", "firstName lastName email")
+            .sort({ year: -1, month: -1 });
 
-        res.json({
-            success: true,
-            data: salaries
-        });
-
+        res.status(200).json(salaries);
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
+        res.status(500).json({ message: error.message });
     }
 };
