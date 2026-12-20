@@ -6,6 +6,10 @@ const {
     getSalaries
 } = require("../controllers/salaryController");
 
+const protect = require("../middleware/authMiddleware");
+
+router.use(protect);
+
 router.post("/", generateSalary);
 router.get("/", getSalaries);
 
