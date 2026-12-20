@@ -9,6 +9,10 @@ const {
     deleteEmployee
 } = require("../controllers/employeeController");
 
+const protect = require("../middleware/authMiddleware");
+
+router.use(protect);
+
 router.get("/", getEmployees);
 router.get("/:id", getEmployeeById);
 router.post("/", addEmployee);
